@@ -3,7 +3,7 @@ Julia Lober - 12/10/2026
 
 ## Introduction <!-- 250-500 words -->
 
-In the Western U.S., 70-80% of water resources comes from seasonal snow (Li et al. 2018). Water managers have historically used statistical relationships between point measurements of snow water equivalent (SWE) and streamflow. However, statistical models have a hard time predicting previously unseen conditions, so physically-based models are becoming more important as climate parameters deviate from historical patterns (Havens et al. 2017). iSnobal is a distributed snowpack model that captures spatial variability, designed to be lightweight enough for operational use (Marks et al. 1999). 
+In the Western U.S., 70-80% of water resources comes from seasonal snow (Li et al. 2018). Water managerss have historically used statistical relationships between point measurements of snow water equivalent (SWE) and streamflow. However, statistical models have a hard time predicting previously unseen conditions, so physically-based models are becoming more important as climate parameters deviate from historical patterns (Havens et al. 2017). iSnobal is a distributed snowpack model that captures spatial variability, designed to be lightweight enough for operational use (Marks et al. 1999). 
 
 The major outputs include snowpack thickness, density, and surface water input (SWI), which are key parameters for tracking water resources and runoff from the snowpack. The model runs off an energy balance model broken into components coming from shortwave, longwave, and turbulent fluxes. Snow is added to the snowpack based on precipitation from NOAA’s High-resolution Rapid Refresh (HRRR) weather model. Total energy input/output is either allocated toward changing the temperature of the snowpack, transferred between layers, or goes into melting the snowpack. 
 
@@ -11,7 +11,7 @@ iSnobal is designed to be relatively lightweight and easy to set-up, compared to
 
 ## Model Description <!-- 500-1000 words -->
 
-iSnobal turns a point-based energy balance and mass model into a gridded model that can run over a landscape. The model does attempt to correct for limitations in the forcing data, nor does it need site-specific calibration to get up and running (Hedrick et al. 2018).  
+iSnobal turns a point-based energy balance and mass model into a gridded model that can run over a landscape. The model does not attempt to correct for limitations in the forcing data, nor does it need site-specific calibration to get up and running (Hedrick et al. 2018).  
 
 The model divides the snowpack into two layers: an active layer and a lower layer. Each layer has it's own temperature and mass (Marks et al. 1999). The thickness of the active layer is determined at model set-up. The temperature and mass determines the cold content of the snowpack; once enough heat has been added, melt occurs. Melt becomes runoff once a certain threshold is reached. Hydrology and streamflows are not included in the model. 
 
@@ -42,8 +42,15 @@ iSnobal reports root mean squared error (RMSe), mean bias , and the Nash-Sutclif
 
 ## Numerical Experiment Design <!-- 500-1000 words -->
 
-My research aims to understand the impact of snow accumulation on satellite radar interferometric coherence, a measure of spatial similarity between two satellite radar images. One of the major ways that snow accumulation impacts coherence is through small-scale variability in accumulation. For example, wind drifting can cause differences of 10s of centimeters between areas only meters apart. When this variability occurs at scales smaller than the standard satellite pixels size (80 m for the NASA/ISRO Synthetic Aperture Radar, or NISAR), it lowers coherence for that pixel.  
+My research aims to understand the impact of snow accumulation on satellite radar interferometric coherence, a measure of spatial similarity between two satellite radar images. One of the major ways that snow accumulation impacts coherence is through small-scale variability in accumulation. For example, wind drifting can cause differences of 10s of centimeters between areas only meters apart. When this variability occurs at scales smaller than the standard satellite pixels size (80 m for the NASA/ISRO Synthetic Aperture Radar, or NISAR), it lowers coherence for that pixel. Coherence is also lowered when SWE accumulates more evenly. 
 
-This project looks at the East River Basin near Gunnison, Colorado. 
+This offers a opportunity to evaluate where iSnobal is underperforming with respect to variability in snow accumulation. If iSnobal was accurately representing SWE change, we would expect to see decreasing coherence with increasing SWE accumulation. Where coherence is lower than expected, there may be effects from unmodeled components. If these differences occur on wind-exposed slopes, we propose that wind redistribution is a major missing piece in the model. 
 
-Goal: Understand spatial variability of snow through coherence. Look at where iSnobal deposits snow, see how that corresponds to coherence (after estimating contribution of vegetation, thermal noise, 
+The study area is the East River Basin in Colorado. I will run the model at 50 m resolution for the WY 2026 season using standard recommended parameters, and evaluate the uncertainty using SNOTEL and a lidar snow depth map from March 18, 2026. NISAR repeats the same orbit every 12 days. For each 12-day interval associated with a NISAR interferometric pair, I will calculate change in SWE using the model. 
+
+Observed coherence from NISAR is a combination of many sources of decorrelation. Coherence loss due to other sources (thermal noise, spatial decorrelation) will be estimated using available parameters. Non-snow temporal decorrelation will be estimated using snow-free pairs. This will account for impacts like vegetation. The result will be an estimate of snow-driven decorrelation. 
+
+The wind-exposure index will be calculated using the method from Winstral et al. (2002). This relies on a DEM and calculates the exposure for a given pixel based on the average wind direction and the shape of the upwind terrain. 
+
+The analysis will start by comparing estimated snow-driven decorrelation with modeled iSnobal SWE. If there is no relation, we will consider whether there is a correlation with wind exposure on the slopes. 
+
